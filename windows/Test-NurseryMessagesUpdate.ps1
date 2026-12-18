@@ -56,6 +56,17 @@ try {
     Compress-Archive -Path "$build/*" -DestinationPath $archive -Force
     $digest = "sha256:$((Get-FileHash -LiteralPath $archive).Hash)"
     $versionFile = "$site.updater/version.txt"
+    $installLock = [IO.File]::Open("$site.updater/install.lock", 'OpenOrCreate', 'ReadWrite', 'None')
+    try {
+        & $updater -SiteRoot $site
+        if ([IO.File]::ReadAllText($index) -ne $html -or
+            [IO.File]::ReadAllText($versionFile) -ne '1.10.0' -or
+            [IO.File]::ReadAllText("$site.updater/previous.html") -ne 'original') {
+            throw 'Overlapping update changed the deployment'
+        }
+    } finally {
+        $installLock.Dispose()
+    }
     $lock = [IO.File]::Open($versionFile, 'Open', 'Read', 'ReadWrite')
     try {
         & $updater -SiteRoot $site

@@ -24,16 +24,26 @@ if ($Initialize) {
 }
 
 if (!(Test-Path -LiteralPath $versionFile)) { throw 'Run once with -Initialize first.' }
-if ($version -le [version][IO.File]::ReadAllText($versionFile)) { return }
-
-$asset = @($release.assets | Where-Object name -eq "cgf-propresenter-nurserymessages-$version.zip")
-if ($asset.Count -ne 1 -or $asset[0].digest -notmatch '^sha256:[a-f0-9]{64}$') {
-    throw "Missing release ZIP or SHA-256 digest for $version."
+try {
+    $installLock = [IO.File]::Open((Join-Path $state 'install.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
+} catch [IO.IOException] {
+    $sharingViolation = 0x80070020
+    if ($_.Exception.HResult -ne $sharingViolation) { throw }
+    Write-Output 'Another update is running. Skipping this check.'
+    return
 }
 
-$stage = Join-Path $state ([guid]::NewGuid().ToString())
-New-Item -Path $stage -ItemType Directory | Out-Null
+$stage = $null
 try {
+    if ($version -le [version][IO.File]::ReadAllText($versionFile)) { return }
+
+    $asset = @($release.assets | Where-Object name -eq "cgf-propresenter-nurserymessages-$version.zip")
+    if ($asset.Count -ne 1 -or $asset[0].digest -notmatch '^sha256:[a-f0-9]{64}$') {
+        throw "Missing release ZIP or SHA-256 digest for $version."
+    }
+
+    $stagePath = Join-Path $state ([guid]::NewGuid().ToString())
+    $stage = (New-Item -Path $stagePath -ItemType Directory).FullName
     $zip = Join-Path $stage 'release.zip'
     Invoke-WebRequest -UseBasicParsing -TimeoutSec 120 -Uri $asset[0].browser_download_url -OutFile $zip
     if ("sha256:$((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash)" -ne $asset[0].digest) {
@@ -70,5 +80,6 @@ try {
     [IO.File]::Replace($nextVersion, $versionFile, (Join-Path $stage 'old-version.txt'))
     Write-Output "Installed $version."
 } finally {
-    Remove-Item -LiteralPath $stage -Recurse -Force
+    $installLock.Dispose()
+    if ($stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
 }
