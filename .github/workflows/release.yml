@@ -75,3 +75,4 @@ jobs:
           prerelease: ${{ steps.version.outputs.is_stable != 'true' }}
           files: |
             cgf-propresenter-nurserymessages-${{ steps.version.outputs.full_without_prefix }}.zip
+            windows/Update-NurseryMessages.ps1
