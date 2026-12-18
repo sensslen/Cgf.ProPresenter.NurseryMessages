@@ -49,6 +49,30 @@ try {
         [IO.File]::ReadAllText("$site.updater/previous.html") -ne 'original') {
         throw 'Unexpected deployment contents'
     }
+
+    $tag = 'v1.11.0'
+    $nextHtml = "$html<!-- updated -->"
+    [IO.File]::WriteAllText("$build/index.html", $nextHtml)
+    Compress-Archive -Path "$build/*" -DestinationPath $archive -Force
+    $digest = "sha256:$((Get-FileHash -LiteralPath $archive).Hash)"
+    $versionFile = "$site.updater/version.txt"
+    $lock = [IO.File]::Open($versionFile, 'Open', 'Read', 'ReadWrite')
+    try {
+        & $updater -SiteRoot $site
+        throw 'Expected version replacement to fail while locked'
+    } catch [IO.IOException] {
+        if ([IO.File]::ReadAllText($index) -ne $nextHtml -or
+            [IO.File]::ReadAllText($versionFile) -ne '1.10.0') {
+            throw 'Expected the new page and intact old version'
+        }
+    } finally {
+        $lock.Dispose()
+    }
+    & $updater -SiteRoot $site
+    if ([IO.File]::ReadAllText($versionFile) -ne '1.11.0' -or
+        [IO.File]::ReadAllText("$site.updater/previous.html") -ne $html) {
+        throw 'Retry failed to record the version or preserve rollback'
+    }
 } finally {
     Remove-Item -LiteralPath $temp -Recurse -Force
 }

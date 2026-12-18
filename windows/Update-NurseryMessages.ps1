@@ -62,8 +62,12 @@ try {
             [IO.File]::Move($file.FullName, $target)
         }
     }
-    [IO.File]::Replace($next, $index, (Join-Path $state 'previous.html'))
-    [IO.File]::WriteAllText($versionFile, $version.ToString())
+    $nextVersion = Join-Path $stage 'version.txt'
+    [IO.File]::WriteAllText($nextVersion, $version.ToString())
+    if ((Get-FileHash -LiteralPath $next).Hash -ne (Get-FileHash -LiteralPath $index).Hash) {
+        [IO.File]::Replace($next, $index, (Join-Path $state 'previous.html'))
+    }
+    [IO.File]::Replace($nextVersion, $versionFile, (Join-Path $stage 'old-version.txt'))
     Write-Output "Installed $version."
 } finally {
     Remove-Item -LiteralPath $stage -Recurse -Force
