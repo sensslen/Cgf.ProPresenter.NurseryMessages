@@ -92,6 +92,33 @@ To deploy this application, you first need to build the static assets.
 
 Once you have your web server set up, configure it to serve the files from the `dist` directory.
 
+### Automatic updates on Windows
+
+Keep Static Web Server running with its existing local HTTP address. The updater checks [GitHub Releases](https://github.com/sensslen/Cgf.ProPresenter.NurseryMessages/releases) over HTTPS. Volunteers keep their bookmarks and refresh the page after an update.
+
+1. Save [Update-NurseryMessages.ps1](windows/Update-NurseryMessages.ps1) from the repository or the release downloads outside the served folder. The examples use `C:\Nursery\Update-NurseryMessages.ps1` and an existing site at `C:\Nursery\dist`. Substitute your actual paths.
+2. Review the script, then run these commands in Windows PowerShell as a user who can write to the site and its parent folder.
+
+   ```powershell
+   Unblock-File -LiteralPath "C:\Nursery\Update-NurseryMessages.ps1"
+   powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "C:\Nursery\Update-NurseryMessages.ps1" -SiteRoot "C:\Nursery\dist" -Initialize
+   ```
+
+   Initialization records the latest stable release in `C:\Nursery\dist.updater` without changing the site. Only newer stable versions will install. If you want the current release, install it manually before initializing.
+
+3. In **Task Scheduler**, choose **Create Task**. Name it `Nursery Messages Update`. Use the same account and select **Run whether user is logged on or not**. Leave **Run with highest privileges** unchecked.
+4. Under **Triggers**, add **At startup**, repeat every **1 hour** for **Indefinitely**. Under **Actions**, start `powershell.exe` with these arguments, omitting `-Initialize`.
+
+   ```text
+   -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "C:\Nursery\Update-NurseryMessages.ps1" -SiteRoot "C:\Nursery\dist"
+   ```
+
+5. Save the task and run it once. Check that **Last Run Result** is `0x0`. The startup trigger takes effect on the next boot.
+
+The updater verifies the ZIP's SHA-256 digest, adds new assets and replaces `index.html` last. It leaves `config.json` and older assets in place. If GitHub is unreachable, the site keeps working and the next scheduled run retries. The scheduled task updates the page only. Replace the PowerShell script manually if you need a newer updater.
+
+To roll back, disable the task and copy `dist.updater\previous.html` over `dist\index.html`. Re-enable the task when a newer release is available.
+
 ### Presetting the ProPresenter address
 
 To make the app connect to a fixed ProPresenter instance when it opens, edit `config.json` next to `index.html` on the web server. The same file is in each release archive and in `public/config.json` in the repository. It ships with an empty `defaultUrl`, which sets no default address. Set `defaultUrl` to an address; no rebuild is needed:

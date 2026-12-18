@@ -1,0 +1,70 @@
+param(
+    [Parameter(Mandatory)][string]$SiteRoot,
+    [switch]$Initialize
+)
+
+$ErrorActionPreference = 'Stop'
+$root = (Get-Item -LiteralPath $SiteRoot).FullName
+$index = Join-Path $root 'index.html'
+if (!(Test-Path -LiteralPath $index -PathType Leaf)) { throw "Missing $index" }
+
+$state = "$root.updater"
+$versionFile = Join-Path $state 'version.txt'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$release = Invoke-RestMethod -UseBasicParsing -TimeoutSec 30 -Uri 'https://api.github.com/repos/sensslen/Cgf.ProPresenter.NurseryMessages/releases/latest'
+if ($release.draft -or $release.prerelease -or $release.tag_name -cnotmatch '^v(\d+\.\d+\.\d+)$') {
+    throw 'Expected a stable GitHub release.'
+}
+$version = [version]$Matches[1]
+if ($Initialize) {
+    [IO.Directory]::CreateDirectory($state) | Out-Null
+    New-Item -Path $versionFile -ItemType File -Value $version.ToString() | Out-Null
+    Write-Output "Watching for releases newer than $version. Site unchanged."
+    return
+}
+
+if (!(Test-Path -LiteralPath $versionFile)) { throw 'Run once with -Initialize first.' }
+if ($version -le [version][IO.File]::ReadAllText($versionFile)) { return }
+
+$asset = @($release.assets | Where-Object name -eq "cgf-propresenter-nurserymessages-$version.zip")
+if ($asset.Count -ne 1 -or $asset[0].digest -notmatch '^sha256:[a-f0-9]{64}$') {
+    throw "Missing release ZIP or SHA-256 digest for $version."
+}
+
+$stage = Join-Path $state ([guid]::NewGuid().ToString())
+New-Item -Path $stage -ItemType Directory | Out-Null
+try {
+    $zip = Join-Path $stage 'release.zip'
+    Invoke-WebRequest -UseBasicParsing -TimeoutSec 120 -Uri $asset[0].browser_download_url -OutFile $zip
+    if ("sha256:$((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash)" -ne $asset[0].digest) {
+        throw 'Release ZIP checksum mismatch.'
+    }
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [IO.Compression.ZipFile]::ExtractToDirectory($zip, $stage)
+    $next = Join-Path $stage 'index.html'
+    $html = [IO.File]::ReadAllText($next)
+    $references = [regex]::Matches($html, '(?:src|href)="\./(assets/[^"]+)"')
+    if ($html -notmatch '<script [^>]*src="\./assets/[^"]+\.js"') { throw 'Missing app script.' }
+    foreach ($reference in $references) {
+        $path = Join-Path $stage $reference.Groups[1].Value
+        if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing $path" }
+    }
+
+    $assets = Join-Path $root 'assets'
+    [IO.Directory]::CreateDirectory($assets) | Out-Null
+    foreach ($file in Get-ChildItem -LiteralPath (Join-Path $stage 'assets') -File) {
+        $target = Join-Path $assets $file.Name
+        if (Test-Path -LiteralPath $target) {
+            if ((Get-FileHash -LiteralPath $target).Hash -ne (Get-FileHash -LiteralPath $file.FullName).Hash) {
+                throw "Refusing to overwrite an existing asset: $target"
+            }
+        } else {
+            [IO.File]::Move($file.FullName, $target)
+        }
+    }
+    [IO.File]::Replace($next, $index, (Join-Path $state 'previous.html'))
+    [IO.File]::WriteAllText($versionFile, $version.ToString())
+    Write-Output "Installed $version."
+} finally {
+    Remove-Item -LiteralPath $stage -Recurse -Force
+}
