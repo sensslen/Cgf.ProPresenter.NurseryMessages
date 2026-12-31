@@ -6,14 +6,20 @@ interface ConnectionStatusProps {
   status: StreamStatus | 'empty'
   editingAddress: boolean
   invalidAddress: boolean
+  hasConnected?: boolean
   retry?: () => void
+  activeCount?: number
+  showActive?: () => void
 }
 
 export default function ConnectionStatus({
   status,
   editingAddress,
   invalidAddress,
+  hasConnected = false,
   retry,
+  activeCount = 0,
+  showActive,
 }: ConnectionStatusProps) {
   const { t } = useTranslation()
   const element = useRef<HTMLDivElement>(null)
@@ -47,7 +53,9 @@ export default function ConnectionStatus({
       : t(
           status === 'failed'
             ? 'message-list.errors.failed-to-connect'
-            : `message-list.${status}`,
+            : status === 'reconnecting' && !hasConnected
+              ? 'message-list.unreachable'
+              : `message-list.${status}`,
         )
   const previous =
     status === 'connected' ? t('app.previousConnection') : connection
@@ -68,11 +76,20 @@ export default function ConnectionStatus({
         <span className="status-dot" aria-hidden="true" />
         <span>{text}</span>
       </p>
-      {status === 'failed' && !editingAddress && !invalidAddress && retry && (
-        <button type="button" onClick={retry} className="retry-button">
-          {t('message-list.retry')}
+      {activeCount > 0 && (
+        <button type="button" onClick={showActive} className="on-screen">
+          <span className="status-dot" aria-hidden="true" />
+          {`${t('message-item.on-screen')}: ${activeCount}`}
         </button>
       )}
+      {(status === 'failed' || status === 'reconnecting') &&
+        !editingAddress &&
+        !invalidAddress &&
+        retry && (
+          <button type="button" onClick={retry} className="retry-button">
+            {t('message-list.retry')}
+          </button>
+        )}
     </div>
   )
 }

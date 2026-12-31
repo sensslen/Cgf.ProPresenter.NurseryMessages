@@ -6,8 +6,8 @@
     "previousConnection": "Die bisherige Verbindung ist weiterhin aktiv.",
     "dismissNotification": "Benachrichtigung schließen",
     "invalidUrl": "Geben Sie eine HTTP- oder HTTPS-Serveradresse ohne Zugangsdaten, Abfrage oder Fragment ein.",
-    "loading": "Lade...",
-    "enterProPresenterUrl": "Verbindung zu ProPresenter eingeben"
+    "enterProPresenterUrl": "Verbindung zu ProPresenter eingeben",
+    "connection": "ProPresenter-Verbindung"
   },
   "message-list": {
     "retry": "Erneut versuchen",
@@ -17,15 +17,14 @@
     "empty": "Keine Nachrichten verfügbar.",
     "errors": {
       "failed-to-connect": "Verbindung zu ProPresenter fehlgeschlagen. Bitte überprüfen Sie die Verbindungsinformation.",
-      "unknown-error": "Ein unerwarteter Fehler ist aufgetreten: {{error}}.",
       "failed-to-show": "Nachricht konnte nicht angezeigt werden. Bitte versuchen Sie es erneut.",
       "failed-to-hide": "Nachricht konnte nicht ausgeblendet werden. Bitte versuchen Sie es erneut."
     },
     "success": {
-      "message-shown": "Nachricht erfolgreich angezeigt.",
       "message-shown-with-details": "Nachricht \"{{message}}\" wird jetzt angezeigt.",
       "message-hidden": "Nachricht erfolgreich ausgeblendet."
-    }
+    },
+    "unreachable": "ProPresenter ist nicht erreichbar. Neuer Versuch... Prüfen Sie, ob ProPresenter läuft und die Adresse stimmt."
   },
   "message-item": {
     "managed-token": "In ProPresenter konfiguriert",
@@ -33,7 +32,9 @@
     "on-screen": "Wird angezeigt",
     "show": "Anzeigen",
     "show-again": "Erneut anzeigen",
-    "hide": "Ausblenden"
+    "hide": "Ausblenden",
+    "clear-fields": "Felder leeren",
+    "blank-fields": "Bleibt auf dem Bildschirm leer: {{fields}}"
   },
   "footer": {
     "version": "Version {{version}}"

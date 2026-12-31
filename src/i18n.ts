@@ -14,20 +14,36 @@ import no from '../locales/no.json'
 import cs from '../locales/cs.json'
 import ru from '../locales/ru.json'
 
+const translations = { en, de, zh, hi, es, fr, ar, bn, pt, ko, no, cs, ru }
+
+/** Returns the first supported language in the browser's order of preference. */
+export function pickLanguage(preferred: readonly string[]): string {
+  for (const tag of preferred) {
+    const base = tag.split('-')[0].toLowerCase()
+    // Browsers report Norwegian as Bokmål (nb) or Nynorsk (nn), not as "no".
+    const language = base === 'nb' || base === 'nn' ? 'no' : base
+    if (Object.prototype.hasOwnProperty.call(translations, language))
+      return language
+  }
+  return 'en'
+}
+
 function updateDocumentLanguage(language: string) {
   const resolvedLanguage = i18n.resolvedLanguage ?? language
   document.documentElement.lang = resolvedLanguage
   document.documentElement.dir = i18n.dir(resolvedLanguage)
+  document.title = i18n.t('app.title')
 }
 
 i18n.on('languageChanged', updateDocumentLanguage)
 void i18n.use(initReactI18next).init({
   resources: Object.fromEntries(
-    Object.entries({ en, de, zh, hi, es, fr, ar, bn, pt, ko, no, cs, ru }).map(
-      ([language, translation]) => [language, { translation }],
-    ),
+    Object.entries(translations).map(([language, translation]) => [
+      language,
+      { translation },
+    ]),
   ),
-  lng: navigator.language,
+  lng: pickLanguage(navigator.languages),
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
 })

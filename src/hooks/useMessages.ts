@@ -16,6 +16,7 @@ interface ConnectionState {
   url: string
   messages: Message[]
   status: ConnectionStatus
+  hasConnected: boolean
 }
 
 export function useMessages(url: string) {
@@ -23,14 +24,21 @@ export function useMessages(url: string) {
     url,
     messages: [],
     status: 'connecting',
+    hasConnected: false,
   })
   const [attempt, setAttempt] = useState(0)
   const session = useRef<AbortController | null>(null)
 
+  // Commands outlive a stream retry, so retrying never cancels a pending show or hide.
+  useEffect(() => {
+    const controller = new AbortController()
+    session.current = controller
+    return () => controller.abort()
+  }, [url])
+
   useEffect(() => {
     const controller = new AbortController()
     const { signal } = controller
-    session.current = controller
 
     async function connect() {
       let retries = 0
@@ -48,7 +56,12 @@ export function useMessages(url: string) {
                       message.id.uuid === update.id.uuid ? update : message,
                     )
                   : [...messages, update]
-              return { url, messages: next, status: 'connected' }
+              return {
+                url,
+                messages: next,
+                status: 'connected',
+                hasConnected: true,
+              }
             })
           }
           throw new Error('Message stream closed unexpectedly')
@@ -65,6 +78,7 @@ export function useMessages(url: string) {
             url,
             messages: previous.url === url ? previous.messages : [],
             status: terminal ? 'failed' : 'reconnecting',
+            hasConnected: previous.url === url && previous.hasConnected,
           }))
           if (terminal) return
         }
@@ -87,6 +101,22 @@ export function useMessages(url: string) {
     void connect()
     return () => controller.abort()
   }, [url, attempt])
+
+  // Phones lose the network while asleep. Skip the remaining backoff when they return.
+  const reconnecting = state.url === url && state.status === 'reconnecting'
+  useEffect(() => {
+    if (!reconnecting) return
+    const reconnect = () => {
+      if (document.visibilityState === 'visible')
+        setAttempt((previous) => previous + 1)
+    }
+    window.addEventListener('online', reconnect)
+    document.addEventListener('visibilitychange', reconnect)
+    return () => {
+      window.removeEventListener('online', reconnect)
+      document.removeEventListener('visibilitychange', reconnect)
+    }
+  }, [reconnecting])
 
   function retry() {
     setState((previous) => ({ ...previous, status: 'connecting' }))
@@ -118,6 +148,7 @@ export function useMessages(url: string) {
   return {
     messages: state.url === url ? state.messages : [],
     status,
+    hasConnected: state.url === url && state.hasConnected,
     showMessage,
     hideMessage,
     retry,

@@ -6,8 +6,8 @@
     "previousConnection": "Previous connection still active.",
     "dismissNotification": "Dismiss notification",
     "invalidUrl": "Enter an HTTP or HTTPS server address without credentials, query, or fragment.",
-    "loading": "Loading...",
-    "enterProPresenterUrl": "Enter connection to ProPresenter"
+    "enterProPresenterUrl": "Enter connection to ProPresenter",
+    "connection": "ProPresenter connection"
   },
   "message-list": {
     "retry": "Retry",
@@ -17,15 +17,14 @@
     "empty": "No messages are available.",
     "errors": {
       "failed-to-connect": "Failed to connect to ProPresenter. Please check the connection information.",
-      "unknown-error": "An unexpected error occurred: {{error}}.",
       "failed-to-show": "Failed to show message. Please try again.",
       "failed-to-hide": "Failed to hide message. Please try again."
     },
     "success": {
-      "message-shown": "Message successfully shown.",
       "message-shown-with-details": "Message \"{{message}}\" is now shown.",
       "message-hidden": "Message successfully hidden."
-    }
+    },
+    "unreachable": "Cannot reach ProPresenter. Trying again... Check that it is running and that the address is correct."
   },
   "message-item": {
     "managed-token": "Configured in ProPresenter",
@@ -33,7 +32,9 @@
     "on-screen": "On screen",
     "show": "Show",
     "show-again": "Show again",
-    "hide": "Hide"
+    "hide": "Hide",
+    "clear-fields": "Clear fields",
+    "blank-fields": "Blank on screen: {{fields}}"
   },
   "footer": {
     "version": "Version {{version}}"

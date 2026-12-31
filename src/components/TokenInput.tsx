@@ -22,6 +22,10 @@ export default function TokenInput({
         id={id}
         type="text"
         dir="auto"
+        // Shared devices must not suggest names entered for other children.
+        autoComplete="off"
+        spellCheck={false}
+        enterKeyHint="send"
         value={tokenValue}
         onChange={(event) => setTokenValue(event.target.value)}
       />

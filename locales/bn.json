@@ -6,8 +6,8 @@
     "previousConnection": "আগের সংযোগ এখনও সক্রিয়।",
     "dismissNotification": "বিজ্ঞপ্তি বন্ধ করুন",
     "invalidUrl": "পরিচয়পত্র, কোয়েরি বা ফ্র্যাগমেন্ট ছাড়া একটি HTTP বা HTTPS সার্ভারের ঠিকানা লিখুন।",
-    "loading": "লোড হচ্ছে...",
-    "enterProPresenterUrl": "ProPresenter এর সাথে সংযোগ লিখুন"
+    "enterProPresenterUrl": "ProPresenter এর সাথে সংযোগ লিখুন",
+    "connection": "ProPresenter সংযোগ"
   },
   "message-list": {
     "retry": "আবার চেষ্টা করুন",
@@ -17,15 +17,14 @@
     "empty": "কোনো বার্তা উপলব্ধ নেই।",
     "errors": {
       "failed-to-connect": "ProPresenter এর সাথে সংযোগ করতে ব্যর্থ হয়েছে। অনুগ্রহ করে সংযোগের তথ্য পরীক্ষা করুন।",
-      "unknown-error": "একটি অপ্রত্যাশিত ত্রুটি ঘটেছে: {{error}}।",
       "failed-to-show": "বার্তা প্রদর্শন করতে ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
       "failed-to-hide": "বার্তা লুকাতে ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।"
     },
     "success": {
-      "message-shown": "বার্তা সফলভাবে প্রদর্শিত হয়েছে।",
       "message-shown-with-details": "বার্তা \"{{message}}\" এখন প্রদর্শিত হয়েছে।",
       "message-hidden": "বার্তা সফলভাবে লুকানো হয়েছে।"
-    }
+    },
+    "unreachable": "ProPresenter-এ পৌঁছানো যাচ্ছে না। আবার চেষ্টা করা হচ্ছে... এটি চালু আছে এবং ঠিকানাটি সঠিক কি না দেখুন।"
   },
   "message-item": {
     "managed-token": "ProPresenter-এ কনফিগার করা হয়েছে",
@@ -33,7 +32,9 @@
     "on-screen": "পর্দায় দেখানো হচ্ছে",
     "show": "প্রদর্শন করুন",
     "show-again": "আবার প্রদর্শন করুন",
-    "hide": "লুকান"
+    "hide": "লুকান",
+    "clear-fields": "ঘরগুলো মুছুন",
+    "blank-fields": "পর্দায় ফাঁকা থাকবে: {{fields}}"
   },
   "footer": {
     "version": "সংস্করণ {{version}}"

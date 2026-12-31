@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import MessageList from './components/MessageList'
 import type { Notification } from './components/MessageList'
@@ -27,23 +27,27 @@ export default function App() {
       return { url: null, error }
     }
   }, [draftUrl])
+  // Operators rarely need the address again, and editing it drops their drafts.
+  const [addressOpen, setAddressOpen] = useState(draftAddress.url === null)
   const editingAddress = Boolean(draftUrl.trim()) && draftAddress.url !== url
+
+  const applyAddress = useCallback(() => {
+    if (draftAddress.url === null) {
+      console.error('Invalid connection address:', draftAddress.error)
+      setInvalidUrl(true)
+      return
+    }
+    writeConnectionUrl(draftAddress.url)
+    setUrl(draftAddress.url)
+    setInvalidUrl(false)
+    setNotification(null)
+  }, [draftAddress])
 
   useEffect(() => {
     if (!editingAddress) return
-    const timer = setTimeout(() => {
-      if (draftAddress.url === null) {
-        console.error('Invalid connection address:', draftAddress.error)
-        setInvalidUrl(true)
-        return
-      }
-      writeConnectionUrl(draftAddress.url)
-      setUrl(draftAddress.url)
-      setInvalidUrl(false)
-      setNotification(null)
-    }, 500)
+    const timer = setTimeout(applyAddress, 500)
     return () => clearTimeout(timer)
-  }, [draftAddress, editingAddress])
+  }, [applyAddress, editingAddress])
 
   useEffect(() => {
     if (notification?.kind !== 'success') return
@@ -66,22 +70,42 @@ export default function App() {
       <main className="app-scroll">
         <div className="app-content">
           <h1>{t('app.title')}</h1>
-          <div className="connection-field">
-            <label htmlFor="connection-url">
-              {t('app.enterProPresenterUrl')}
-            </label>
-            <input
-              id="connection-url"
-              type="url"
-              dir="ltr"
-              value={draftUrl}
-              onChange={(event) => changeAddress(event.target.value)}
-              aria-invalid={invalidUrl}
-              aria-describedby="connection-status"
-              placeholder="http://localhost:1025"
-              className="connection-address"
-            />
-          </div>
+          <details
+            className="connection-field"
+            open={addressOpen}
+            onToggle={(event) => setAddressOpen(event.currentTarget.open)}
+          >
+            <summary>
+              {t('app.connection')}
+              {url && (
+                <bdi dir="ltr" className="connection-address">
+                  {url}
+                </bdi>
+              )}
+            </summary>
+            <form
+              noValidate
+              onSubmit={(event) => {
+                event.preventDefault()
+                if (editingAddress) applyAddress()
+              }}
+            >
+              <label htmlFor="connection-url">
+                {t('app.enterProPresenterUrl')}
+              </label>
+              <input
+                id="connection-url"
+                type="url"
+                dir="ltr"
+                value={draftUrl}
+                onChange={(event) => changeAddress(event.target.value)}
+                aria-invalid={invalidUrl}
+                aria-describedby="connection-status"
+                placeholder="http://localhost:1025"
+                className="connection-address"
+              />
+            </form>
+          </details>
           {url ? (
             <MessageList
               key={url}

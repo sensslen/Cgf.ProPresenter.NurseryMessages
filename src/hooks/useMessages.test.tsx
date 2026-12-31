@@ -170,4 +170,49 @@ describe('connection lifetime', () => {
     unmount()
     expect(vi.getTimerCount()).toBe(0)
   })
+
+  it.each([
+    ['the network returns', () => window.dispatchEvent(new Event('online'))],
+    [
+      'the page becomes visible',
+      () => document.dispatchEvent(new Event('visibilitychange')),
+    ],
+  ])('skips the remaining backoff when %s', async (_, wake) => {
+    const fetch = vi.fn().mockImplementation(async () => new Response(''))
+    vi.stubGlobal('fetch', fetch)
+    const { unmount } = renderHook(() => useMessages('http://host'))
+    await act(async () => {})
+    expect(fetch).toHaveBeenCalledOnce()
+    await act(async () => {
+      wake()
+    })
+    expect(fetch).toHaveBeenCalledTimes(2)
+    unmount()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('does not restart a healthy stream when the page becomes visible', async () => {
+    const { readers, fetch } = mockStreams()
+    renderHook(() => useMessages('http://host'))
+    await act(async () => readers[0].enqueue(new TextEncoder().encode('[]')))
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    expect(fetch).toHaveBeenCalledOnce()
+  })
+
+  it('does not cancel a pending command when the stream is retried', async () => {
+    const { readers, fetch } = mockStreams()
+    const { result } = renderHook(() => useMessages('http://host'))
+    await act(async () =>
+      readers[0].enqueue(new TextEncoder().encode(JSON.stringify([message]))),
+    )
+    await act(async () => readers[0].close())
+    fetch.mockImplementationOnce(() => new Promise(() => {}))
+    void result.current.showMessage(message, {})
+    const command = fetch.mock.lastCall?.[1]?.signal
+    await act(async () => result.current.retry())
+    expect(fetch).toHaveBeenCalledTimes(3)
+    expect(command?.aborted).toBe(false)
+  })
 })

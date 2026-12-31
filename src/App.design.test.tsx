@@ -183,4 +183,94 @@ describe('grouped message design', () => {
       ),
     ).toBeDefined()
   })
+
+  it('collapses the address for a bookmarked connection and opens it otherwise', async () => {
+    const { unmount } = render(<App />)
+    expect(document.querySelector('details')?.open).toBe(true)
+    unmount()
+    mockConnection()
+    await act(async () => {
+      render(<App />)
+    })
+    expect(document.querySelector('details')?.open).toBe(false)
+    expect(document.querySelector('summary')?.textContent).toContain(
+      'http://host',
+    )
+  })
+
+  it('names fields that would be blank on screen and clears drafts on request', async () => {
+    mockConnection()
+    await act(async () => {
+      render(<App />)
+    })
+    const input = screen.getByLabelText<HTMLInputElement>('Child')
+    expect(screen.getByText('Blank on screen: Child')).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Clear fields' })).toBeNull()
+    fireEvent.change(input, { target: { value: '104' } })
+    expect(screen.queryByText(/Blank on screen/)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Clear fields' }))
+    expect(input.value).toBe('')
+  })
+
+  it('counts on-screen messages in the status and jumps to the first', async () => {
+    const { readers } = mockConnection()
+    await act(async () => {
+      render(<App />)
+    })
+    expect(screen.queryByRole('button', { name: /On screen/ })).toBeNull()
+    await act(async () =>
+      readers[0].enqueue(
+        new TextEncoder().encode(
+          JSON.stringify({ ...message, is_active: true }),
+        ),
+      ),
+    )
+    const scrolled: Element[] = []
+    Element.prototype.scrollIntoView = function () {
+      scrolled.push(this)
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'On screen: 1' }))
+    expect(scrolled).toEqual([document.querySelector('.message-row.active')])
+  })
+
+  it('distinguishes an unreachable address from a lost connection', async () => {
+    const { fetch, readers } = mockConnection()
+    fetch.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    await act(async () => {
+      render(<App />)
+    })
+    expect(screen.getByRole('status').textContent).toContain(
+      'Cannot reach ProPresenter.',
+    )
+    await act(async () =>
+      fireEvent.click(screen.getByRole('button', { name: 'Retry' })),
+    )
+    expect(screen.getByRole('status').textContent).toBe(
+      'Connected to ProPresenter.',
+    )
+    await act(async () => readers[0].close())
+    expect(screen.getByRole('status').textContent).toContain('Connection lost.')
+  })
+
+  it('connects immediately when Enter submits the address', async () => {
+    const { fetch } = mockConnection()
+    window.history.replaceState(null, '', '/')
+    render(<App />)
+    const input = screen.getByLabelText<HTMLInputElement>(
+      'Enter connection to ProPresenter',
+    )
+    fireEvent.change(input, { target: { value: '192.168.1.20:1025' } })
+    await act(async () => {
+      if (input.form) fireEvent.submit(input.form)
+    })
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(
+      'http://192.168.1.20:1025/v1/messages?chunked=true',
+      expect.anything(),
+    )
+  })
+
+  it('translates the page title', async () => {
+    await i18n.changeLanguage('de')
+    expect(document.title).toBe('Nachrichten aus der Kinderbetreuung')
+  })
 })

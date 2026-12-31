@@ -6,8 +6,8 @@
     "previousConnection": "Předchozí připojení je stále aktivní.",
     "dismissNotification": "Zavřít oznámení",
     "invalidUrl": "Zadejte adresu serveru HTTP nebo HTTPS bez přihlašovacích údajů, dotazu nebo fragmentu.",
-    "loading": "Načítání...",
-    "enterProPresenterUrl": "Zadejte připojení k ProPresenter"
+    "enterProPresenterUrl": "Zadejte připojení k ProPresenter",
+    "connection": "Připojení k ProPresenter"
   },
   "message-list": {
     "retry": "Zkusit znovu",
@@ -17,15 +17,14 @@
     "empty": "Nejsou dostupné žádné zprávy.",
     "errors": {
       "failed-to-connect": "Nepodařilo se připojit k ProPresenter. Zkontrolujte informace o připojení.",
-      "unknown-error": "Došlo k neočekávané chybě: {{error}}.",
       "failed-to-show": "Nepodařilo se zobrazit zprávu. Zkuste to znovu.",
       "failed-to-hide": "Nepodařilo se skrýt zprávu. Zkuste to znovu."
     },
     "success": {
-      "message-shown": "Zpráva byla úspěšně zobrazena.",
       "message-shown-with-details": "Zpráva \"{{message}}\" je nyní zobrazena.",
       "message-hidden": "Zpráva byla úspěšně skryta."
-    }
+    },
+    "unreachable": "ProPresenter není dostupný. Probíhá další pokus... Zkontrolujte, zda je spuštěný a zda je adresa správná."
   },
   "message-item": {
     "managed-token": "Nastaveno v ProPresenter",
@@ -33,7 +32,9 @@
     "on-screen": "Na obrazovce",
     "show": "Zobrazit",
     "show-again": "Zobrazit znovu",
-    "hide": "Skrýt"
+    "hide": "Skrýt",
+    "clear-fields": "Vymazat pole",
+    "blank-fields": "Na obrazovce zůstane prázdné: {{fields}}"
   },
   "footer": {
     "version": "Verze {{version}}"

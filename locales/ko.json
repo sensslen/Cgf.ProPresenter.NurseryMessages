@@ -6,8 +6,8 @@
     "previousConnection": "이전 연결이 아직 활성 상태입니다.",
     "dismissNotification": "알림 닫기",
     "invalidUrl": "인증 정보, 쿼리 또는 프래그먼트가 없는 HTTP 또는 HTTPS 서버 주소를 입력하세요.",
-    "loading": "로딩 중...",
-    "enterProPresenterUrl": "ProPresenter 연결 입력"
+    "enterProPresenterUrl": "ProPresenter 연결 입력",
+    "connection": "ProPresenter 연결"
   },
   "message-list": {
     "retry": "다시 시도",
@@ -17,15 +17,14 @@
     "empty": "사용 가능한 메시지가 없습니다.",
     "errors": {
       "failed-to-connect": "ProPresenter 연결에 실패했습니다. 연결 정보를 확인하세요.",
-      "unknown-error": "예기치 않은 오류가 발생했습니다: {{error}}.",
       "failed-to-show": "메시지 표시에 실패했습니다. 다시 시도하세요.",
       "failed-to-hide": "메시지 숨기기에 실패했습니다. 다시 시도하세요."
     },
     "success": {
-      "message-shown": "메시지가 성공적으로 표시되었습니다.",
       "message-shown-with-details": "메시지 \"{{message}}\"가 표시되고 있습니다.",
       "message-hidden": "메시지가 성공적으로 숨겨졌습니다."
-    }
+    },
+    "unreachable": "ProPresenter에 연결할 수 없습니다. 다시 시도 중... 실행 중인지, 주소가 올바른지 확인하세요."
   },
   "message-item": {
     "managed-token": "ProPresenter에서 설정됨",
@@ -33,7 +32,9 @@
     "on-screen": "화면에 표시 중",
     "show": "표시",
     "show-again": "다시 표시",
-    "hide": "숨기기"
+    "hide": "숨기기",
+    "clear-fields": "입력란 지우기",
+    "blank-fields": "화면에 빈칸으로 표시됨: {{fields}}"
   },
   "footer": {
     "version": "버전 {{version}}"

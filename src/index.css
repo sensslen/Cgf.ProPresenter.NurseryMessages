@@ -55,6 +55,7 @@ button {
   cursor: pointer;
 }
 button:focus-visible,
+summary:focus-visible,
 input:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 3px;
@@ -116,6 +117,21 @@ input[aria-invalid='true'] {
 }
 .connection-address {
   font-family: ui-monospace, monospace;
+}
+.connection-field summary {
+  min-height: 44px;
+  padding-block: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 24px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.connection-field summary .connection-address {
+  margin-inline-start: 8px;
+}
+.connection-field form {
+  padding-block: 4px 12px;
 }
 .connection-status {
   position: sticky;
@@ -213,6 +229,12 @@ input[aria-invalid='true'] {
   font-size: 12px;
   font-weight: 600;
 }
+button.on-screen {
+  min-width: auto;
+  min-height: 44px;
+  padding-inline: 14px;
+  border: 0;
+}
 .token-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -253,6 +275,12 @@ input[aria-invalid='true'] {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.blank-fields {
+  margin: 8px 0 0;
+  color: var(--warning);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
 .message-actions {
   display: flex;
   flex-wrap: wrap;
@@ -279,6 +307,13 @@ button {
   background: var(--primary);
   color: var(--on-primary);
   border-color: transparent;
+}
+.clear-button {
+  min-width: auto;
+  padding-inline: 0;
+  margin-inline-end: auto;
+  border-color: transparent;
+  color: var(--muted);
 }
 .hide-button {
   background: var(--ink);

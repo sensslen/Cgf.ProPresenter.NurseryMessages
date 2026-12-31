@@ -6,8 +6,8 @@
     "previousConnection": "Den forrige tilkoblingen er fortsatt aktiv.",
     "dismissNotification": "Lukk varsel",
     "invalidUrl": "Skriv inn en HTTP- eller HTTPS-serveradresse uten påloggingsinformasjon, spørring eller fragment.",
-    "loading": "Laster...",
-    "enterProPresenterUrl": "Skriv inn tilkobling til ProPresenter"
+    "enterProPresenterUrl": "Skriv inn tilkobling til ProPresenter",
+    "connection": "ProPresenter-tilkobling"
   },
   "message-list": {
     "retry": "Prøv igjen",
@@ -17,15 +17,14 @@
     "empty": "Ingen meldinger er tilgjengelige.",
     "errors": {
       "failed-to-connect": "Kunne ikke koble til ProPresenter. Vennligst sjekk tilkoblingsinformasjonen.",
-      "unknown-error": "En uventet feil oppstod: {{error}}.",
       "failed-to-show": "Kunne ikke vise meldingen. Vennligst prøv igjen.",
       "failed-to-hide": "Kunne ikke skjule meldingen. Vennligst prøv igjen."
     },
     "success": {
-      "message-shown": "Melding vist.",
       "message-shown-with-details": "Meldingen \"{{message}}\" vises nå.",
       "message-hidden": "Melding skjult."
-    }
+    },
+    "unreachable": "Får ikke kontakt med ProPresenter. Prøver igjen... Kontroller at programmet kjører og at adressen er riktig."
   },
   "message-item": {
     "managed-token": "Konfigurert i ProPresenter",
@@ -33,7 +32,9 @@
     "on-screen": "På skjermen",
     "show": "Vis",
     "show-again": "Vis igjen",
-    "hide": "Skjul"
+    "hide": "Skjul",
+    "clear-fields": "Tøm felt",
+    "blank-fields": "Tomt på skjermen: {{fields}}"
   },
   "footer": {
     "version": "Versjon {{version}}"

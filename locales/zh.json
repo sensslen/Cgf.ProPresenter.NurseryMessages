@@ -6,8 +6,8 @@
     "previousConnection": "之前的连接仍然有效。",
     "dismissNotification": "关闭通知",
     "invalidUrl": "请输入不含凭据、查询参数或片段的 HTTP 或 HTTPS 服务器地址。",
-    "loading": "加载中...",
-    "enterProPresenterUrl": "输入连接到ProPresenter"
+    "enterProPresenterUrl": "输入连接到ProPresenter",
+    "connection": "ProPresenter 连接"
   },
   "message-list": {
     "retry": "重试",
@@ -17,15 +17,14 @@
     "empty": "没有可用的消息。",
     "errors": {
       "failed-to-connect": "连接到ProPresenter失败。请检查连接信息。",
-      "unknown-error": "发生意外错误：{{error}}。",
       "failed-to-show": "显示消息失败。请重试。",
       "failed-to-hide": "隐藏消息失败。请重试。"
     },
     "success": {
-      "message-shown": "消息成功显示。",
       "message-shown-with-details": "消息\"{{message}}\"现已显示。",
       "message-hidden": "消息成功隐藏。"
-    }
+    },
+    "unreachable": "无法连接到 ProPresenter。正在重试... 请检查它是否正在运行以及地址是否正确。"
   },
   "message-item": {
     "managed-token": "在 ProPresenter 中配置",
@@ -33,7 +32,9 @@
     "on-screen": "正在显示",
     "show": "显示",
     "show-again": "再次显示",
-    "hide": "隐藏"
+    "hide": "隐藏",
+    "clear-fields": "清空字段",
+    "blank-fields": "屏幕上将留空：{{fields}}"
   },
   "footer": {
     "version": "版本 {{version}}"
