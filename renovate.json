@@ -7,6 +7,12 @@
       "description": "Keep TypeScript compatible with typescript-eslint.",
       "matchPackageNames": ["typescript"],
       "allowedVersions": "<6.1.0"
+    },
+    {
+      "description": "Trust version tags of actions maintained by GitHub.",
+      "matchDepTypes": ["action"],
+      "matchPackageNames": ["actions/**", "github/**"],
+      "pinDigests": false
     }
   ]
 }
