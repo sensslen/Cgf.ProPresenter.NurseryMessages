@@ -104,7 +104,9 @@ Keep Static Web Server running with its existing local HTTP address. The updater
    powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "C:\Nursery\Update-NurseryMessages.ps1" -SiteRoot "C:\Nursery\dist" -Initialize
    ```
 
-   Initialization records the latest stable release in `C:\Nursery\dist.updater` without changing the site. Only newer stable versions will install. If you want the current release, install it manually before initializing.
+   Initialization installs the latest stable release if the site does not already match it, whatever version is there now, including a pre-release. It records the version in `C:\Nursery\dist.updater`. Scheduled runs then install only newer stable versions. If initialization fails, for example without internet access, run it again.
+
+   **Set up with an earlier updater?** It assumed that the site was already current, so an old version may still be installed. Replace the script with the current one and run the `-Initialize` command again.
 
 3. In **Task Scheduler**, choose **Create Task**. Name it `Nursery Messages Update`. Use the same account and select **Run whether user is logged on or not**. Leave **Run with highest privileges** unchecked.
 4. Under **Triggers**, add **At startup**, repeat every **1 hour** for **Indefinitely**. Under **Actions**, start `powershell.exe` with these arguments, omitting `-Initialize`.
@@ -115,7 +117,7 @@ Keep Static Web Server running with its existing local HTTP address. The updater
 
 5. Save the task and run it once. Check that **Last Run Result** is `0x0`. The startup trigger takes effect on the next boot.
 
-The updater verifies the ZIP's SHA-256 digest, adds new assets and replaces `index.html` last. It leaves `config.json` and older assets in place. If GitHub is unreachable, the site keeps working and the next scheduled run retries. The scheduled task updates the page only. Replace the PowerShell script manually if you need a newer updater.
+The updater verifies the ZIP's SHA-256 digest, adds new assets and replaces `index.html` last. It adds `config.json` if the site has none, and otherwise leaves it and older assets in place. If GitHub is unreachable, the site keeps working and the next scheduled run retries. The scheduled task updates the page only. Replace the PowerShell script manually if you need a newer updater.
 
 To roll back, disable the task and copy `dist.updater\previous.html` over `dist\index.html`. Re-enable the task when a newer release is available.
 
