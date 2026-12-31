@@ -34,7 +34,7 @@
     "show-again": "Erneut anzeigen",
     "hide": "Ausblenden",
     "clear-fields": "Felder leeren",
-    "blank-fields": "Bleibt auf dem Bildschirm leer: {{fields}}"
+    "blank-fields": "Nicht ausgefüllt: {{fields}}"
   },
   "footer": {
     "version": "Version {{version}}"

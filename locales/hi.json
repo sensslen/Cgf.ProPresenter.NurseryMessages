@@ -34,7 +34,7 @@
     "show-again": "फिर से दिखाएं",
     "hide": "छुपाएं",
     "clear-fields": "फ़ील्ड साफ़ करें",
-    "blank-fields": "स्क्रीन पर खाली रहेगा: {{fields}}"
+    "blank-fields": "नहीं भरा गया: {{fields}}"
   },
   "footer": {
     "version": "संस्करण {{version}}"

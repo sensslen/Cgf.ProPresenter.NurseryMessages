@@ -34,7 +34,7 @@
     "show-again": "Zobrazit znovu",
     "hide": "Skrýt",
     "clear-fields": "Vymazat pole",
-    "blank-fields": "Na obrazovce zůstane prázdné: {{fields}}"
+    "blank-fields": "Nevyplněno: {{fields}}"
   },
   "footer": {
     "version": "Verze {{version}}"

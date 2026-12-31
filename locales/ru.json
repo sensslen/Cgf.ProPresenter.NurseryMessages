@@ -34,7 +34,7 @@
     "show-again": "Показать снова",
     "hide": "Скрыть",
     "clear-fields": "Очистить поля",
-    "blank-fields": "На экране будет пусто: {{fields}}"
+    "blank-fields": "Не заполнено: {{fields}}"
   },
   "footer": {
     "version": "Версия {{version}}"

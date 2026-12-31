@@ -34,7 +34,7 @@
     "show-again": "다시 표시",
     "hide": "숨기기",
     "clear-fields": "입력란 지우기",
-    "blank-fields": "화면에 빈칸으로 표시됨: {{fields}}"
+    "blank-fields": "입력되지 않음: {{fields}}"
   },
   "footer": {
     "version": "버전 {{version}}"

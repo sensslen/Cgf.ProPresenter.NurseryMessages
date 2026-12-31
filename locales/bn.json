@@ -34,7 +34,7 @@
     "show-again": "আবার প্রদর্শন করুন",
     "hide": "লুকান",
     "clear-fields": "ঘরগুলো মুছুন",
-    "blank-fields": "পর্দায় ফাঁকা থাকবে: {{fields}}"
+    "blank-fields": "পূরণ করা হয়নি: {{fields}}"
   },
   "footer": {
     "version": "সংস্করণ {{version}}"

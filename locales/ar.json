@@ -34,7 +34,7 @@
     "show-again": "عرض مرة أخرى",
     "hide": "إخفاء",
     "clear-fields": "مسح الحقول",
-    "blank-fields": "سيظهر فارغًا على الشاشة: {{fields}}"
+    "blank-fields": "لم يتم ملؤه: {{fields}}"
   },
   "footer": {
     "version": "الإصدار {{version}}"

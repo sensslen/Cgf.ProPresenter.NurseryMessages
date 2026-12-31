@@ -34,7 +34,7 @@
     "show-again": "Vis igjen",
     "hide": "Skjul",
     "clear-fields": "Tøm felt",
-    "blank-fields": "Tomt på skjermen: {{fields}}"
+    "blank-fields": "Ikke fylt ut: {{fields}}"
   },
   "footer": {
     "version": "Versjon {{version}}"

@@ -34,7 +34,7 @@
     "show-again": "再次显示",
     "hide": "隐藏",
     "clear-fields": "清空字段",
-    "blank-fields": "屏幕上将留空：{{fields}}"
+    "blank-fields": "未填写：{{fields}}"
   },
   "footer": {
     "version": "版本 {{version}}"
