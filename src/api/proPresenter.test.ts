@@ -335,4 +335,51 @@ describe('message actions', () => {
     await collect()
     expect(vi.getTimerCount()).toBe(0)
   })
+
+  it('gives up on a connection attempt that never answers', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>().mockImplementation(
+        (_, init) =>
+          new Promise((_, reject) => {
+            init?.signal?.addEventListener('abort', () =>
+              reject(init.signal?.reason),
+            )
+          }),
+      ),
+    )
+    const rejected = expect(collect()).rejects.toMatchObject({
+      name: 'TimeoutError',
+    })
+    await vi.advanceTimersByTimeAsync(15_000)
+    await rejected
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('keeps an open stream that stays silent past the timeout', async () => {
+    vi.useFakeTimers()
+    let stream: ReadableStreamDefaultController<Uint8Array> | undefined
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>().mockImplementation(
+        async (_, init) =>
+          new Response(
+            new ReadableStream<Uint8Array>({
+              start(controller) {
+                stream = controller
+                init?.signal?.addEventListener('abort', () =>
+                  controller.error(init.signal?.reason),
+                )
+              },
+            }),
+          ),
+      ),
+    )
+    const updates = collect()
+    await vi.advanceTimersByTimeAsync(60_000)
+    stream?.enqueue(new TextEncoder().encode('[]'))
+    stream?.close()
+    await expect(updates).resolves.toEqual([[]])
+  })
 })

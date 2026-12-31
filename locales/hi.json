@@ -6,8 +6,8 @@
     "previousConnection": "पिछला कनेक्शन अभी भी सक्रिय है।",
     "dismissNotification": "सूचना बंद करें",
     "invalidUrl": "क्रेडेंशियल, क्वेरी या फ़्रैगमेंट के बिना HTTP या HTTPS सर्वर का पता दर्ज करें।",
-    "loading": "लोड हो रहा है...",
-    "enterProPresenterUrl": "ProPresenter से कनेक्शन दर्ज करें"
+    "enterProPresenterUrl": "ProPresenter से कनेक्शन दर्ज करें",
+    "connection": "ProPresenter कनेक्शन"
   },
   "message-list": {
     "retry": "पुनः प्रयास करें",
@@ -17,15 +17,14 @@
     "empty": "कोई संदेश उपलब्ध नहीं है।",
     "errors": {
       "failed-to-connect": "ProPresenter से कनेक्ट करने में विफल। कृपया कनेक्शन जानकारी की जांच करें।",
-      "unknown-error": "एक अप्रत्याशित त्रुटि हुई: {{error}}।",
       "failed-to-show": "संदेश दिखाने में विफल। कृपया पुनः प्रयास करें।",
       "failed-to-hide": "संदेश छिपाने में विफल। कृपया पुनः प्रयास करें।"
     },
     "success": {
-      "message-shown": "संदेश सफलतापूर्वक दिखाया गया।",
       "message-shown-with-details": "संदेश \"{{message}}\" अब दिखाया गया है।",
       "message-hidden": "संदेश सफलतापूर्वक छुपाया गया।"
-    }
+    },
+    "unreachable": "ProPresenter तक नहीं पहुँचा जा सका। फिर से प्रयास हो रहा है... जाँचें कि वह चल रहा है और पता सही है।"
   },
   "message-item": {
     "managed-token": "ProPresenter में कॉन्फ़िगर किया गया",
@@ -33,7 +32,8 @@
     "on-screen": "स्क्रीन पर",
     "show": "दिखाएं",
     "show-again": "फिर से दिखाएं",
-    "hide": "छुपाएं"
+    "hide": "छुपाएं",
+    "clear-fields": "फ़ील्ड साफ़ करें"
   },
   "footer": {
     "version": "संस्करण {{version}}"

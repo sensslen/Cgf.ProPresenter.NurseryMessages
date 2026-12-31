@@ -6,8 +6,8 @@
     "previousConnection": "La conexión anterior sigue activa.",
     "dismissNotification": "Cerrar notificación",
     "invalidUrl": "Ingrese una dirección de servidor HTTP o HTTPS sin credenciales, consulta ni fragmento.",
-    "loading": "Cargando...",
-    "enterProPresenterUrl": "Ingrese la conexión a ProPresenter"
+    "enterProPresenterUrl": "Ingrese la conexión a ProPresenter",
+    "connection": "Conexión a ProPresenter"
   },
   "message-list": {
     "retry": "Reintentar",
@@ -17,15 +17,14 @@
     "empty": "No hay mensajes disponibles.",
     "errors": {
       "failed-to-connect": "Error al conectar con ProPresenter. Por favor, verifique la información de conexión.",
-      "unknown-error": "Ocurrió un error inesperado: {{error}}.",
       "failed-to-show": "Error al mostrar el mensaje. Por favor, inténtelo de nuevo.",
       "failed-to-hide": "Error al ocultar el mensaje. Por favor, inténtelo de nuevo."
     },
     "success": {
-      "message-shown": "Mensaje mostrado exitosamente.",
       "message-shown-with-details": "El mensaje \"{{message}}\" se muestra ahora.",
       "message-hidden": "Mensaje ocultado exitosamente."
-    }
+    },
+    "unreachable": "No se puede acceder a ProPresenter. Reintentando... Compruebe que esté en ejecución y que la dirección sea correcta."
   },
   "message-item": {
     "managed-token": "Configurado en ProPresenter",
@@ -33,7 +32,8 @@
     "on-screen": "En pantalla",
     "show": "Mostrar",
     "show-again": "Mostrar de nuevo",
-    "hide": "Ocultar"
+    "hide": "Ocultar",
+    "clear-fields": "Vaciar campos"
   },
   "footer": {
     "version": "Versión {{version}}"

@@ -6,8 +6,8 @@
     "previousConnection": "الاتصال السابق لا يزال نشطًا.",
     "dismissNotification": "إغلاق الإشعار",
     "invalidUrl": "أدخل عنوان خادم HTTP أو HTTPS بدون بيانات اعتماد أو استعلام أو جزء مرجعي.",
-    "loading": "جاري التحميل...",
-    "enterProPresenterUrl": "أدخل الاتصال بـ ProPresenter"
+    "enterProPresenterUrl": "أدخل الاتصال بـ ProPresenter",
+    "connection": "اتصال ProPresenter"
   },
   "message-list": {
     "retry": "إعادة المحاولة",
@@ -17,15 +17,14 @@
     "empty": "لا توجد رسائل متاحة.",
     "errors": {
       "failed-to-connect": "فشل الاتصال بـ ProPresenter. يرجى التحقق من معلومات الاتصال.",
-      "unknown-error": "حدث خطأ غير متوقع: {{error}}.",
       "failed-to-show": "فشل في عرض الرسالة. يرجى المحاولة مرة أخرى.",
       "failed-to-hide": "فشل في إخفاء الرسالة. يرجى المحاولة مرة أخرى."
     },
     "success": {
-      "message-shown": "تم عرض الرسالة بنجاح.",
       "message-shown-with-details": "الرسالة \"{{message}}\" معروضة الآن.",
       "message-hidden": "تم إخفاء الرسالة بنجاح."
-    }
+    },
+    "unreachable": "يتعذر الوصول إلى ProPresenter. تجري إعادة المحاولة... تأكد من أنه يعمل ومن صحة العنوان."
   },
   "message-item": {
     "managed-token": "تم تكوينه في ProPresenter",
@@ -33,7 +32,8 @@
     "on-screen": "على الشاشة",
     "show": "عرض",
     "show-again": "عرض مرة أخرى",
-    "hide": "إخفاء"
+    "hide": "إخفاء",
+    "clear-fields": "مسح الحقول"
   },
   "footer": {
     "version": "الإصدار {{version}}"

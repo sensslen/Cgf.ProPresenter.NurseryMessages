@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Message } from '../types/proPresenter'
 import MessageItem from './MessageItem'
@@ -24,8 +25,10 @@ export default function MessageList({
   editingAddress,
   invalidAddress,
 }: MessageListProps) {
-  const { messages, status, showMessage, hideMessage, retry } = useMessages(url)
+  const { messages, status, hasConnected, showMessage, hideMessage, retry } =
+    useMessages(url)
   const { t } = useTranslation()
+  const list = useRef<HTMLUListElement>(null)
 
   async function show(message: Message, values: Record<string, string>) {
     try {
@@ -48,7 +51,6 @@ export default function MessageList({
       notify({
         kind: 'success',
         key: 'message-list.success.message-hidden',
-        values: { message: message.message },
       })
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') return
@@ -63,12 +65,17 @@ export default function MessageList({
         status={status}
         editingAddress={editingAddress}
         invalidAddress={invalidAddress}
+        hasConnected={hasConnected}
         retry={retry}
+        activeCount={messages.filter((message) => message.is_active).length}
+        showActive={() =>
+          list.current?.querySelector('.message-row.active')?.scrollIntoView()
+        }
       />
       {status === 'connected' && !messages.length && (
         <p className="empty-messages">{t('message-list.empty')}</p>
       )}
-      <ul className="message-sheet">
+      <ul className="message-sheet" ref={list}>
         {messages.map((message) => (
           <MessageItem
             key={message.id.uuid}

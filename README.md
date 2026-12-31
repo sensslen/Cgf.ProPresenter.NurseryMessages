@@ -6,11 +6,11 @@ This application provides a simple and effective way to display nursery messages
 
 The running app with sample messages from a mock ProPresenter API. The interface follows the system light/dark setting; the version remains visible in the footer.
 
-<img width="720" alt="Desktop interface with a grouped message sheet, on-screen indicator, and version footer" src="https://github.com/user-attachments/assets/5758c253-ee4b-48a4-9519-3a3eda57a928">
+<img width="720" alt="Desktop interface with a collapsed address, an on-screen counter, and a grouped message sheet" src="https://github.com/user-attachments/assets/ed400aee-4f50-48f4-8022-b6081ac478f7">
 
 | Phone, light                                                                                                                             | Phone, dark                                                                                                                             |
 | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| <img width="260" alt="Phone layout in light mode" src="https://github.com/user-attachments/assets/09a813be-bf10-4177-9ef6-ab00e63f7961"> | <img width="260" alt="Phone layout in dark mode" src="https://github.com/user-attachments/assets/78220739-39c3-4b64-86a2-5f77a93b9dc1"> |
+| <img width="260" alt="Phone layout in light mode" src="https://github.com/user-attachments/assets/71725c24-901d-4540-b206-f8ed0331b57b"> | <img width="260" alt="Phone layout in dark mode" src="https://github.com/user-attachments/assets/839b5f2c-5c60-4db6-b3bc-f954260f4456"> |
 
 ## Features
 
@@ -26,13 +26,13 @@ The running app with sample messages from a mock ProPresenter API. The interface
 This section is for end-users who will be operating the application.
 
 1.  **Open the application** in your web browser.
-2.  **Enter the network address** for your ProPresenter instance in the input field (e.g., `http://localhost:1025`).
-3.  The application connects automatically after you stop typing for half a second. The connection status stays visible below the address. Clear the address to disconnect immediately. A **"Retry"** button appears only after a connection error that cannot be retried automatically.
-4.  For any message, **fill in text token values** in the provided input fields. Timer and clock tokens retain their configuration from ProPresenter.
+2.  **Enter the network address** for your ProPresenter instance in the input field (e.g., `192.168.1.20:1025`). `http://` is assumed when you leave it out; type `https://` if your server needs it.
+3.  The application connects automatically after you stop typing for half a second, or immediately when you press Enter. The connection status stays visible below the address. Clear the address to disconnect immediately. While ProPresenter is unreachable the app keeps retrying; **"Retry"** tries again right away. When you open a bookmarked connection, the address is collapsed under **"ProPresenter connection"** so it is not changed by accident.
+4.  For any message, **fill in text token values** in the provided input fields. **"Clear fields"** empties them for the next child. Timer and clock tokens retain their configuration from ProPresenter.
 5.  Click the **"Show"** button to trigger the message in ProPresenter.
 6.  Click **"Hide"** to clear an active message. You can bookmark or share the connected page's URL to restore the connection later. Older connection links remain supported.
 
-An **"On screen"** label reflects ProPresenter's reported message state. **Message preview** shows your current draft, which may differ from the text last sent to the screen. Editing an address leaves the previous connection running until a valid replacement is ready; the status explains which connection is still active.
+An **"On screen"** label reflects ProPresenter's reported message state. The connection status counts these messages; select the count to jump to the first one. **Message preview** shows your current draft, which may differ from the text last sent to the screen. Editing an address leaves the previous connection running until a valid replacement is ready; the status explains which connection is still active.
 
 The browser must be able to reach ProPresenter's network API. `localhost` refers to the device running the browser, not a different presentation computer. For another computer, use its LAN address and configured API port.
 
@@ -46,7 +46,7 @@ This section is for developers who want to run the application locally or deploy
 
 ### Running in a Development Environment
 
-Use [Node.js](https://nodejs.org/) 24.15 or later in the Node 24 release line, or Node 26+, with npm. CI uses Node 26.13.0 from `.node-version`.
+Use [Node.js](https://nodejs.org/) 24.15 or later in the Node 24 release line, or Node 26+, with npm. CI uses the version in `.node-version`.
 
 1.  **Clone the repository** to your local machine.
 2.  **Install the dependencies** by running the following command in the project's root directory:
@@ -63,9 +63,9 @@ Use [Node.js](https://nodejs.org/) 24.15 or later in the Node 24 release line, o
 
 Run `npm run format:check`, `npm run lint`, `npm test`, and `npm run build` before submitting changes. Pull requests and releases run these checks automatically. Use `npm run format` to apply Prettier formatting, or `npm run typecheck` to check types without bundling.
 
-The browser connects directly to ProPresenter; no application backend or global state store is required. The API module validates responses and yields messages from an abortable async stream. `useMessages` owns connection lifetime, reconnection, and server state. Message editors own text drafts and keep them across stream updates; switching connections resets them. Show/hide requests have a 15-second timeout and are cancelled when their connection is removed.
+The browser connects directly to ProPresenter; no application backend or global state store is required. The API module validates responses and yields messages from an abortable async stream. `useMessages` owns connection lifetime, reconnection, and server state. Message editors own text drafts and keep them across stream updates; switching connections resets them. Connection attempts and show/hide requests have a 15-second timeout; an open stream has none. Show/hide requests are cancelled when their connection is removed, but not when the stream reconnects.
 
-Malformed payloads stop the connection and produce a visible error instead of silently preserving stale data. Each JSON message or message list is limited to 1,048,576 UTF-16 code units in the decoded JSON source, before JSON parsing. Transient transport failures retry with jitter up to a 30-second delay. Click Retry after correcting a terminal server or protocol error. Address edits update the bookmarkable URL without creating browser-history entries.
+Malformed payloads stop the connection and produce a visible error instead of silently preserving stale data. Each JSON message or message list is limited to 1,048,576 UTF-16 code units in the decoded JSON source, before JSON parsing. Transient transport failures retry with jitter up to a 30-second delay, or immediately when the network or the browser tab returns. Click Retry after correcting a terminal server or protocol error. Address edits update the bookmarkable URL without creating browser-history entries.
 
 Token validation checks names and editable text. Timer, clock, and other ProPresenter-owned configuration passes through unchanged, including fields not described by the [published API schema](https://openapi.propresenter.com/). This avoids rejecting new token layouts or dropping metadata.
 

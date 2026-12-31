@@ -33,13 +33,28 @@ describe('connection addresses', () => {
   })
 
   it.each([
-    'localhost',
+    'http',
+    'nursery-pc',
+    'user:pass@host',
+    'user:1025@host',
+    '192.168.1.20:1025?key=value',
+    'not an address',
     'ftp://host',
     'http://user:pass@host',
     'http://host?key=value',
     'http://host#fragment',
   ])('rejects unsupported server address %s', (value) => {
     expect(() => normalizeConnectionUrl(value)).toThrow()
+  })
+
+  it.each([
+    ['192.168.1.20:1025', 'http://192.168.1.20:1025'],
+    ['localhost', 'http://localhost'],
+    ['localhost:1025/proxy/', 'http://localhost:1025/proxy'],
+    ['nursery-pc:1025', 'http://nursery-pc:1025'],
+    ['[::1]:1025', 'http://[::1]:1025'],
+  ])('assumes HTTP for %s', (value, expected) => {
+    expect(normalizeConnectionUrl(value)).toBe(expected)
   })
 
   it('updates the connection link without adding history entries or losing other parameters', () => {

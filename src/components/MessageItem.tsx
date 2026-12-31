@@ -33,6 +33,8 @@ export default function MessageItem({
       ]),
   )
 
+  const hasDraft = Object.values(tokenValues).some(Boolean)
+
   async function submit(kind: 'show' | 'hide', action: () => Promise<void>) {
     setPending(kind)
     try {
@@ -106,6 +108,16 @@ export default function MessageItem({
           </p>
         </div>
         <div className="message-actions">
+          {hasDraft && (
+            <button
+              type="button"
+              disabled={Boolean(pending)}
+              onClick={() => setDrafts({})}
+              className="clear-button"
+            >
+              {t('message-item.clear-fields')}
+            </button>
+          )}
           <button
             type="submit"
             disabled={Boolean(pending)}

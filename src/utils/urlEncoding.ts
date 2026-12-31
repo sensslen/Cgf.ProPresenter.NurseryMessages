@@ -1,9 +1,17 @@
 export class InvalidConnectionUrlError extends Error {}
 
+// Addresses are usually typed as "192.168.1.20:1025". A bare word such as "http" stays
+// invalid, because it is most likely an address that is still being typed.
+const ADDRESS_WITHOUT_SCHEME =
+  /^(?:(?:localhost|\[[\da-f:.]+\]|[^\s/:?#@]+\.[^\s/:?#@]+)(?=[:/?#]|$)|[^\s/:?#@]+:\d+(?=[/?#]|$))/i
+
 export function normalizeConnectionUrl(value: string): string {
+  const address = value.trim()
   let url: URL
   try {
-    url = new URL(value.trim())
+    url = new URL(
+      ADDRESS_WITHOUT_SCHEME.test(address) ? `http://${address}` : address,
+    )
   } catch {
     throw new InvalidConnectionUrlError(
       'Enter an absolute HTTP or HTTPS address',

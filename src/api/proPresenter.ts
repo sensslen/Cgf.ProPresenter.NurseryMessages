@@ -19,13 +19,49 @@ export class StreamError extends Error {
 export class StreamProtocolError extends Error {}
 
 const MAX_MESSAGE_LENGTH = 1_048_576
+const REQUEST_TIMEOUT_MS = 15_000
+
+/** Follows `signal` and also aborts when the timeout passes before it is cleared. */
+function abortAfterTimeout(signal: AbortSignal) {
+  signal.throwIfAborted()
+  const controller = new AbortController()
+  const abort = () => controller.abort(signal.reason)
+  signal.addEventListener('abort', abort, { once: true })
+  const timeout = setTimeout(
+    () =>
+      controller.abort(new DOMException('Request timed out', 'TimeoutError')),
+    REQUEST_TIMEOUT_MS,
+  )
+  return {
+    signal: controller.signal,
+    clearTimeout: () => clearTimeout(timeout),
+    dispose: () => {
+      clearTimeout(timeout)
+      signal.removeEventListener('abort', abort)
+    },
+  }
+}
 
 export async function* streamMessages(
   url: string,
   signal: AbortSignal,
 ): AsyncGenerator<MessageUpdate> {
   const resource = `${normalizeConnectionUrl(url)}/v1/messages?chunked=true`
-  const response = await fetch(resource, { signal })
+  const request = abortAfterTimeout(signal)
+  try {
+    const response = await fetch(resource, { signal: request.signal })
+    // Only connecting is limited. An open stream may stay silent indefinitely.
+    request.clearTimeout()
+    yield* readMessages(response, signal)
+  } finally {
+    request.dispose()
+  }
+}
+
+async function* readMessages(
+  response: Response,
+  signal: AbortSignal,
+): AsyncGenerator<MessageUpdate> {
   if (!response.ok) {
     await response.body?.cancel()
     throw new StreamError(
@@ -150,23 +186,15 @@ async function requestMessage(
   init: RequestInit,
   signal: AbortSignal,
 ): Promise<void> {
-  signal.throwIfAborted()
-  const controller = new AbortController()
-  const abort = () => controller.abort(signal.reason)
-  signal.addEventListener('abort', abort, { once: true })
-  const timeout = setTimeout(
-    () =>
-      controller.abort(new DOMException('Request timed out', 'TimeoutError')),
-    15_000,
-  )
+  const request = abortAfterTimeout(signal)
   try {
     const response = await fetch(resource, {
       ...init,
-      signal: controller.signal,
+      signal: request.signal,
     })
-    controller.signal.throwIfAborted()
+    request.signal.throwIfAborted()
     await response.body?.cancel()
-    controller.signal.throwIfAborted()
+    request.signal.throwIfAborted()
     if (!response.ok) {
       throw new StreamError(
         `Message request failed: ${response.status}`,
@@ -174,11 +202,10 @@ async function requestMessage(
       )
     }
   } catch (error) {
-    controller.signal.throwIfAborted()
+    request.signal.throwIfAborted()
     throw error
   } finally {
-    clearTimeout(timeout)
-    signal.removeEventListener('abort', abort)
+    request.dispose()
   }
 }
 
