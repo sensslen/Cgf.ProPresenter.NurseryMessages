@@ -275,12 +275,6 @@ button.on-screen {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.blank-fields {
-  margin: 8px 0 0;
-  color: var(--warning);
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
 .message-actions {
   display: flex;
   flex-wrap: wrap;

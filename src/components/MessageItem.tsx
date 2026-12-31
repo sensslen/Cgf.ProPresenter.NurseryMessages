@@ -20,7 +20,6 @@ export default function MessageItem({
 }: MessageItemProps) {
   const { t } = useTranslation()
   const titleId = useId()
-  const blankId = useId()
   const [drafts, setDrafts] = useState<Record<string, string>>({})
   const [pending, setPending] = useState<'show' | 'hide' | null>(null)
   const tokenValues = Object.fromEntries(
@@ -35,10 +34,6 @@ export default function MessageItem({
   )
 
   const hasDraft = Object.values(tokenValues).some(Boolean)
-  const blankFields = Object.keys(tokenValues).filter(
-    (name) =>
-      !tokenValues[name].trim() && message.message.includes(`{${name}}`),
-  )
 
   async function submit(kind: 'show' | 'hide', action: () => Promise<void>) {
     setPending(kind)
@@ -111,13 +106,6 @@ export default function MessageItem({
           <p className="preview-text" dir="auto">
             {replaceAllTokens(message.message, tokenValues)}
           </p>
-          {blankFields.length > 0 && (
-            <p id={blankId} className="blank-fields">
-              {t('message-item.blank-fields', {
-                fields: blankFields.join(', '),
-              })}
-            </p>
-          )}
         </div>
         <div className="message-actions">
           {hasDraft && (
@@ -132,7 +120,6 @@ export default function MessageItem({
           )}
           <button
             type="submit"
-            aria-describedby={blankFields.length > 0 ? blankId : undefined}
             disabled={Boolean(pending)}
             className={message.is_active ? '' : 'primary-button'}
           >

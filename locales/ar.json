@@ -33,8 +33,7 @@
     "show": "عرض",
     "show-again": "عرض مرة أخرى",
     "hide": "إخفاء",
-    "clear-fields": "مسح الحقول",
-    "blank-fields": "لم يتم ملؤه: {{fields}}"
+    "clear-fields": "مسح الحقول"
   },
   "footer": {
     "version": "الإصدار {{version}}"

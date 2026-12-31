@@ -33,8 +33,7 @@
     "show": "显示",
     "show-again": "再次显示",
     "hide": "隐藏",
-    "clear-fields": "清空字段",
-    "blank-fields": "未填写：{{fields}}"
+    "clear-fields": "清空字段"
   },
   "footer": {
     "version": "版本 {{version}}"

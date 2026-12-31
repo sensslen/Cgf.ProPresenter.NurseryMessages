@@ -198,16 +198,14 @@ describe('grouped message design', () => {
     )
   })
 
-  it('names fields that are not filled in and clears drafts on request', async () => {
+  it('clears drafts on request', async () => {
     mockConnection()
     await act(async () => {
       render(<App />)
     })
     const input = screen.getByLabelText<HTMLInputElement>('Child')
-    expect(screen.getByText('Not filled in: Child')).toBeDefined()
     expect(screen.queryByRole('button', { name: 'Clear fields' })).toBeNull()
     fireEvent.change(input, { target: { value: '104' } })
-    expect(screen.queryByText(/Not filled in/)).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Clear fields' }))
     expect(input.value).toBe('')
   })

@@ -6,11 +6,11 @@ This application provides a simple and effective way to display nursery messages
 
 The running app with sample messages from a mock ProPresenter API. The interface follows the system light/dark setting; the version remains visible in the footer.
 
-<img width="720" alt="Desktop interface with a collapsed address, an on-screen counter, and a grouped message sheet" src="https://github.com/user-attachments/assets/6022dfa6-877f-463a-9319-179906eade14">
+<img width="720" alt="Desktop interface with a collapsed address, an on-screen counter, and a grouped message sheet" src="https://github.com/user-attachments/assets/ed400aee-4f50-48f4-8022-b6081ac478f7">
 
 | Phone, light                                                                                                                             | Phone, dark                                                                                                                             |
 | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| <img width="260" alt="Phone layout in light mode" src="https://github.com/user-attachments/assets/58f23ced-51a7-4f0e-becb-28b48e751f70"> | <img width="260" alt="Phone layout in dark mode" src="https://github.com/user-attachments/assets/8d094d0d-b67a-4801-80a1-edb13f7fbd52"> |
+| <img width="260" alt="Phone layout in light mode" src="https://github.com/user-attachments/assets/71725c24-901d-4540-b206-f8ed0331b57b"> | <img width="260" alt="Phone layout in dark mode" src="https://github.com/user-attachments/assets/839b5f2c-5c60-4db6-b3bc-f954260f4456"> |
 
 ## Features
 
@@ -28,7 +28,7 @@ This section is for end-users who will be operating the application.
 1.  **Open the application** in your web browser.
 2.  **Enter the network address** for your ProPresenter instance in the input field (e.g., `192.168.1.20:1025`). `http://` is assumed when you leave it out; type `https://` if your server needs it.
 3.  The application connects automatically after you stop typing for half a second, or immediately when you press Enter. The connection status stays visible below the address. Clear the address to disconnect immediately. While ProPresenter is unreachable the app keeps retrying; **"Retry"** tries again right away. When you open a bookmarked connection, the address is collapsed under **"ProPresenter connection"** so it is not changed by accident.
-4.  For any message, **fill in text token values** in the provided input fields. The preview names fields that are not filled in yet; showing the message anyway leaves a gap in its text. **"Clear fields"** empties them for the next child. Timer and clock tokens retain their configuration from ProPresenter.
+4.  For any message, **fill in text token values** in the provided input fields. **"Clear fields"** empties them for the next child. Timer and clock tokens retain their configuration from ProPresenter.
 5.  Click the **"Show"** button to trigger the message in ProPresenter.
 6.  Click **"Hide"** to clear an active message. You can bookmark or share the connected page's URL to restore the connection later. Older connection links remain supported.
 

@@ -33,8 +33,7 @@
     "show": "Zobrazit",
     "show-again": "Zobrazit znovu",
     "hide": "Skrýt",
-    "clear-fields": "Vymazat pole",
-    "blank-fields": "Nevyplněno: {{fields}}"
+    "clear-fields": "Vymazat pole"
   },
   "footer": {
     "version": "Verze {{version}}"

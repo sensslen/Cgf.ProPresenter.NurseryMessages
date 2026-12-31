@@ -33,8 +33,7 @@
     "show": "Show",
     "show-again": "Show again",
     "hide": "Hide",
-    "clear-fields": "Clear fields",
-    "blank-fields": "Not filled in: {{fields}}"
+    "clear-fields": "Clear fields"
   },
   "footer": {
     "version": "Version {{version}}"

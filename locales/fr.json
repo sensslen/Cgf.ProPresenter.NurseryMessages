@@ -33,8 +33,7 @@
     "show": "Afficher",
     "show-again": "Afficher à nouveau",
     "hide": "Masquer",
-    "clear-fields": "Effacer les champs",
-    "blank-fields": "Non rempli : {{fields}}"
+    "clear-fields": "Effacer les champs"
   },
   "footer": {
     "version": "Version {{version}}"

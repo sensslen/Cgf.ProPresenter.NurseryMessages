@@ -33,8 +33,7 @@
     "show": "표시",
     "show-again": "다시 표시",
     "hide": "숨기기",
-    "clear-fields": "입력란 지우기",
-    "blank-fields": "입력되지 않음: {{fields}}"
+    "clear-fields": "입력란 지우기"
   },
   "footer": {
     "version": "버전 {{version}}"
