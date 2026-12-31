@@ -16,13 +16,11 @@ if ($release.draft -or $release.prerelease -or $release.tag_name -cnotmatch '^v(
     throw 'Expected a stable GitHub release.'
 }
 $version = [version]$Matches[1]
-if ($Initialize) {
+if ($Initialize -and !(Test-Path -LiteralPath $versionFile)) {
+    # The installed version is unknown. Until an install succeeds, every release counts as newer.
     [IO.Directory]::CreateDirectory($state) | Out-Null
-    New-Item -Path $versionFile -ItemType File -Value $version.ToString() | Out-Null
-    Write-Output "Watching for releases newer than $version. Site unchanged."
-    return
+    [IO.File]::WriteAllText($versionFile, '0.0.0')
 }
-
 if (!(Test-Path -LiteralPath $versionFile)) { throw 'Run once with -Initialize first.' }
 try {
     $installLock = [IO.File]::Open((Join-Path $state 'install.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
@@ -35,7 +33,8 @@ try {
 
 $stage = $null
 try {
-    if ($version -le [version][IO.File]::ReadAllText($versionFile)) { return }
+    # Initializing always compares the site itself, because the recorded version may be wrong.
+    if (!$Initialize -and $version -le [version][IO.File]::ReadAllText($versionFile)) { return }
 
     $asset = @($release.assets | Where-Object name -eq "cgf-propresenter-nurserymessages-$version.zip")
     if ($asset.Count -ne 1 -or $asset[0].digest -notmatch '^sha256:[a-f0-9]{64}$') {
@@ -72,13 +71,22 @@ try {
             [IO.File]::Move($file.FullName, $target)
         }
     }
+    # Sites older than config.json do not have the file yet. Never replace an existing one.
+    $config = Join-Path $root 'config.json'
+    $nextConfig = Join-Path $stage 'config.json'
+    if (!(Test-Path -LiteralPath $config) -and (Test-Path -LiteralPath $nextConfig)) {
+        [IO.File]::Move($nextConfig, $config)
+    }
     $nextVersion = Join-Path $stage 'version.txt'
     [IO.File]::WriteAllText($nextVersion, $version.ToString())
-    if ((Get-FileHash -LiteralPath $next).Hash -ne (Get-FileHash -LiteralPath $index).Hash) {
+    $outdated = (Get-FileHash -LiteralPath $next).Hash -ne (Get-FileHash -LiteralPath $index).Hash
+    if ($outdated) {
         [IO.File]::Replace($next, $index, (Join-Path $state 'previous.html'))
     }
     [IO.File]::Replace($nextVersion, $versionFile, (Join-Path $stage 'old-version.txt'))
-    Write-Output "Installed $version."
+    if ($outdated) { Write-Output "Installed $version." }
+    else { Write-Output "$version is already installed." }
+    if ($Initialize) { Write-Output 'Setup complete. Scheduled runs install newer releases.' }
 } finally {
     $installLock.Dispose()
     if ($stage) { Remove-Item -LiteralPath $stage -Recurse -Force }

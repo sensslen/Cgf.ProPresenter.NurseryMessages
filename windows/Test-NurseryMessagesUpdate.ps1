@@ -21,11 +21,13 @@ function Invoke-WebRequest([string]$OutFile) {
 New-Item -ItemType Directory -Path $site | Out-Null
 try {
     [IO.File]::WriteAllText($index, 'original')
-    [IO.File]::WriteAllText($config, 'local')
-    $tag = 'v1.9.0'
-    & $updater -SiteRoot $site -Initialize
-    & $updater -SiteRoot $site
     $tag = 'v1.10.0'
+    try {
+        & $updater -SiteRoot $site
+        throw 'Updated without initialization'
+    } catch {
+        if ($_.Exception.Message -ne 'Run once with -Initialize first.') { throw }
+    }
     $build = Join-Path $temp 'build'
     New-Item -ItemType Directory -Path "$build/assets" | Out-Null
     $html = '<script type="module" src="./assets/app.js"></script>'
@@ -35,19 +37,36 @@ try {
     Compress-Archive -Path "$build/*" -DestinationPath $archive
     $digest = 'sha256:' + ('0' * 64)
     try {
-        & $updater -SiteRoot $site
+        & $updater -SiteRoot $site -Initialize
         throw 'Accepted corrupt download'
     } catch {
         if ($_.Exception.Message -ne 'Release ZIP checksum mismatch.') { throw }
     }
     if ([IO.File]::ReadAllText($index) -ne 'original') { throw 'Changed site before validation' }
     $digest = "sha256:$((Get-FileHash -LiteralPath $archive).Hash)"
-    & $updater -SiteRoot $site
+    $versionFile = "$site.updater/version.txt"
+    & $updater -SiteRoot $site -Initialize
     if ([IO.File]::ReadAllText($index) -ne $html -or
         [IO.File]::ReadAllText("$site/assets/app.js") -ne 'app' -or
-        [IO.File]::ReadAllText($config) -ne 'local' -or
+        [IO.File]::ReadAllText($config) -ne 'default' -or
+        [IO.File]::ReadAllText($versionFile) -ne '1.10.0' -or
         [IO.File]::ReadAllText("$site.updater/previous.html") -ne 'original') {
-        throw 'Unexpected deployment contents'
+        throw 'Initialization did not update the outdated site'
+    }
+    [IO.File]::WriteAllText($config, 'local')
+    $output = & $updater -SiteRoot $site -Initialize
+    if ($output -notcontains '1.10.0 is already installed.' -or
+        [IO.File]::ReadAllText("$site.updater/previous.html") -ne 'original') {
+        throw 'Initialization reinstalled a current site'
+    }
+    # Earlier updaters recorded the latest release without installing it.
+    [IO.File]::WriteAllText($index, 'original')
+    & $updater -SiteRoot $site
+    if ([IO.File]::ReadAllText($index) -ne 'original') { throw 'Reinstalled the recorded version' }
+    & $updater -SiteRoot $site -Initialize
+    if ([IO.File]::ReadAllText($index) -ne $html -or
+        [IO.File]::ReadAllText($config) -ne 'local') {
+        throw 'Initialization did not repair a wrong version record'
     }
 
     $tag = 'v1.11.0'
@@ -55,7 +74,6 @@ try {
     [IO.File]::WriteAllText("$build/index.html", $nextHtml)
     Compress-Archive -Path "$build/*" -DestinationPath $archive -Force
     $digest = "sha256:$((Get-FileHash -LiteralPath $archive).Hash)"
-    $versionFile = "$site.updater/version.txt"
     $installLock = [IO.File]::Open("$site.updater/install.lock", 'OpenOrCreate', 'ReadWrite', 'None')
     try {
         & $updater -SiteRoot $site
